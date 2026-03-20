@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: lightyellow;
+        }
+
+        .dashboard-container {
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-delete {
+            color: white;
+            background-color: #dc3545;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .btn-delete:hover {
+            background-color: #bb2d3b;
+        }
+
+        .logout-btn {
+            float: right;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container dashboard-container">
+
+{% if request.user.is_authenticated %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Welcome, {{ request.user.username }}</h3>
+        <a href="{% url 'logout' %}" class="btn btn-outline-danger logout-btn">Logout</a>
+    </div>
+
+    {% if request.user.role == 'ADMIN' %}
+    <div class="card mb-4 p-3">
+        <h5 class="mb-3">All Users</h5>
+
+        {% if users %}
+            <ul class="list-group">
+                {% for user in users %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ user.username }}
+
+                        {% if user != request.user %}
+                            <a href="{% url 'delete_user_view' user.id %}" class="btn-delete">
+                                Delete
+                            </a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No users found</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card p-3">
+        <h5 class="mb-3">Tasks</h5>
+
+        {% if tasks %}
+            <ul class="list-group">
+                {% for task in tasks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ task.title }}
+
+                        {% if request.user.role == 'ADMIN' %}
+                            <a href="{% url 'delete_task_view' task.id %}" class="btn-delete">
+                                Delete
+                            </a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No tasks available</p>
+        {% endif %}
+    </div>
+
+{% else %}
+
+    <div class="text-center mt-5">
+        <h3>You are not logged in</h3>
+        <a href="{% url 'login' %}" class="btn btn-primary mt-3">Login</a>
+    </div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
